@@ -438,7 +438,8 @@ def capture_latest_posts(page, count=4):
         if i == 0:
             row.locator("a[aria-hidden='true']").first.evaluate("(a, marks) => a.insertAdjacentHTML('beforeend', marks)", newest_post_marks())
         row.scroll_into_view_if_needed()
-        page.wait_for_timeout(1500)  # lazy images load
+        # Lazy images start loading once scrolled into view; decode() waits for each and throws if one fails
+        row.locator("img").evaluate_all("(images) => Promise.all(images.map((image) => image.decode()))")
         # Pictures the site grades live (data-halftone) show ungraded here: grade them the same way
         for image in row.locator("img[data-halftone]").all():
             image.evaluate(f"async (img) => {{ img.srcset = ''; img.src = await ({PINK_GRADE_JS})([img.currentSrc || img.src, 1200]); await img.decode(); }}")
